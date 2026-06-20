@@ -77,6 +77,12 @@ public partial class WorkbenchViewModel : ReactiveObject
         var canCopyCodeEditorStdout = this.WhenAnyValue(viewModel => viewModel.LastCodeEditorStdout)
             .Select(text => !string.IsNullOrWhiteSpace(text))
             .ObserveOn(RxSchedulers.MainThreadScheduler);
+        var canCopyInspectorStdin = this.WhenAnyValue(viewModel => viewModel.InspectorStandardInput)
+            .Select(text => !string.IsNullOrWhiteSpace(text))
+            .ObserveOn(RxSchedulers.MainThreadScheduler);
+        var canCopyCodeEditorStdin = this.WhenAnyValue(viewModel => viewModel.CodeEditorStandardInput)
+            .Select(text => !string.IsNullOrWhiteSpace(text))
+            .ObserveOn(RxSchedulers.MainThreadScheduler);
         var canCopyInspectorCommand = this.WhenAnyValue(viewModel => viewModel.InspectorGeneratedCommandLine)
             .Select(text => !string.IsNullOrWhiteSpace(text))
             .ObserveOn(RxSchedulers.MainThreadScheduler);
@@ -120,12 +126,15 @@ public partial class WorkbenchViewModel : ReactiveObject
         UseInspectorQueryTextTemplateCommand = ReactiveCommand.Create(UseInspectorQueryTextTemplate, outputScheduler: RxSchedulers.MainThreadScheduler);
 
         UseCodeEditorAiPreviewTemplateCommand = ReactiveCommand.Create(UseCodeEditorAiPreviewTemplate, outputScheduler: RxSchedulers.MainThreadScheduler);
+        UseCodeEditorTestTemplateCommand = ReactiveCommand.Create(UseCodeEditorTestTemplate, outputScheduler: RxSchedulers.MainThreadScheduler);
         UseCodeEditorApplyPreviewTemplateCommand = ReactiveCommand.Create(UseCodeEditorApplyPreviewTemplate, outputScheduler: RxSchedulers.MainThreadScheduler);
         UseCodeEditorPreviewCacheListTemplateCommand = ReactiveCommand.Create(UseCodeEditorPreviewCacheListTemplate, outputScheduler: RxSchedulers.MainThreadScheduler);
         UseCodeEditorPreviewCacheClearSelectedTemplateCommand = ReactiveCommand.Create(UseCodeEditorPreviewCacheClearSelectedTemplate, outputScheduler: RxSchedulers.MainThreadScheduler);
         UseCodeEditorPreviewCacheClearAllTemplateCommand = ReactiveCommand.Create(UseCodeEditorPreviewCacheClearAllTemplate, outputScheduler: RxSchedulers.MainThreadScheduler);
         UseCodeEditorVersionTemplateCommand = ReactiveCommand.Create(UseCodeEditorVersionTemplate, outputScheduler: RxSchedulers.MainThreadScheduler);
 
+        PasteClipboardToInspectorArgumentsCommand = ReactiveCommand.CreateFromTask(PasteClipboardToInspectorArgumentsAsync, outputScheduler: RxSchedulers.MainThreadScheduler);
+        PasteClipboardToCodeEditorArgumentsCommand = ReactiveCommand.CreateFromTask(PasteClipboardToCodeEditorArgumentsAsync, outputScheduler: RxSchedulers.MainThreadScheduler);
         PasteClipboardToInspectorStdinCommand = ReactiveCommand.CreateFromTask(PasteClipboardToInspectorStdinAsync, outputScheduler: RxSchedulers.MainThreadScheduler);
         PasteClipboardToCodeEditorStdinCommand = ReactiveCommand.CreateFromTask(PasteClipboardToCodeEditorStdinAsync, outputScheduler: RxSchedulers.MainThreadScheduler);
         CopyLatestStdoutCommand = ReactiveCommand.CreateFromTask(() => CopyAsync(LatestStdout), canCopyLatestStdout, outputScheduler: RxSchedulers.MainThreadScheduler);
@@ -133,6 +142,8 @@ public partial class WorkbenchViewModel : ReactiveObject
         CopyLatestFullResultCommand = ReactiveCommand.CreateFromTask(() => CopyAsync(LatestFullResult), canCopyLatestFullResult, outputScheduler: RxSchedulers.MainThreadScheduler);
         CopyInspectorStdoutCommand = ReactiveCommand.CreateFromTask(() => CopyAsync(LastInspectorStdout), canCopyInspectorStdout, outputScheduler: RxSchedulers.MainThreadScheduler);
         CopyCodeEditorStdoutCommand = ReactiveCommand.CreateFromTask(() => CopyAsync(LastCodeEditorStdout), canCopyCodeEditorStdout, outputScheduler: RxSchedulers.MainThreadScheduler);
+        CopyInspectorStdinCommand = ReactiveCommand.CreateFromTask(() => CopyAsync(InspectorStandardInput), canCopyInspectorStdin, outputScheduler: RxSchedulers.MainThreadScheduler);
+        CopyCodeEditorStdinCommand = ReactiveCommand.CreateFromTask(() => CopyAsync(CodeEditorStandardInput), canCopyCodeEditorStdin, outputScheduler: RxSchedulers.MainThreadScheduler);
         CopyInspectorGeneratedCommandLineCommand = ReactiveCommand.CreateFromTask(() => CopyAsync(InspectorGeneratedCommandLine), canCopyInspectorCommand, outputScheduler: RxSchedulers.MainThreadScheduler);
         CopyCodeEditorGeneratedCommandLineCommand = ReactiveCommand.CreateFromTask(() => CopyAsync(CodeEditorGeneratedCommandLine), canCopyCodeEditorCommand, outputScheduler: RxSchedulers.MainThreadScheduler);
         ClearInspectorStdinCommand = ReactiveCommand.Create(() => { InspectorStandardInput = string.Empty; }, canClearInspectorStdin, outputScheduler: RxSchedulers.MainThreadScheduler);
@@ -150,6 +161,8 @@ public partial class WorkbenchViewModel : ReactiveObject
             RunCodeEditorCommand.ThrownExceptions,
             RunCodeEditorApplyPreviewCommand.ThrownExceptions,
             RunDotNetBuildCommand.ThrownExceptions,
+            PasteClipboardToInspectorArgumentsCommand.ThrownExceptions,
+            PasteClipboardToCodeEditorArgumentsCommand.ThrownExceptions,
             PasteClipboardToInspectorStdinCommand.ThrownExceptions,
             PasteClipboardToCodeEditorStdinCommand.ThrownExceptions,
             CopyLatestStdoutCommand.ThrownExceptions,
@@ -157,6 +170,8 @@ public partial class WorkbenchViewModel : ReactiveObject
             CopyLatestFullResultCommand.ThrownExceptions,
             CopyInspectorStdoutCommand.ThrownExceptions,
             CopyCodeEditorStdoutCommand.ThrownExceptions,
+            CopyInspectorStdinCommand.ThrownExceptions,
+            CopyCodeEditorStdinCommand.ThrownExceptions,
             CopyInspectorGeneratedCommandLineCommand.ThrownExceptions,
             CopyCodeEditorGeneratedCommandLineCommand.ThrownExceptions);
 
@@ -241,11 +256,14 @@ public partial class WorkbenchViewModel : ReactiveObject
     public ReactiveCommand<RxUnit, RxUnit> UseInspectorSearchTemplateCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> UseInspectorQueryTextTemplateCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> UseCodeEditorAiPreviewTemplateCommand { get; }
+    public ReactiveCommand<RxUnit, RxUnit> UseCodeEditorTestTemplateCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> UseCodeEditorApplyPreviewTemplateCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> UseCodeEditorPreviewCacheListTemplateCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> UseCodeEditorPreviewCacheClearSelectedTemplateCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> UseCodeEditorPreviewCacheClearAllTemplateCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> UseCodeEditorVersionTemplateCommand { get; }
+    public ReactiveCommand<RxUnit, RxUnit> PasteClipboardToInspectorArgumentsCommand { get; }
+    public ReactiveCommand<RxUnit, RxUnit> PasteClipboardToCodeEditorArgumentsCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> PasteClipboardToInspectorStdinCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> PasteClipboardToCodeEditorStdinCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> CopyLatestStdoutCommand { get; }
@@ -253,6 +271,8 @@ public partial class WorkbenchViewModel : ReactiveObject
     public ReactiveCommand<RxUnit, RxUnit> CopyLatestFullResultCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> CopyInspectorStdoutCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> CopyCodeEditorStdoutCommand { get; }
+    public ReactiveCommand<RxUnit, RxUnit> CopyInspectorStdinCommand { get; }
+    public ReactiveCommand<RxUnit, RxUnit> CopyCodeEditorStdinCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> CopyInspectorGeneratedCommandLineCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> CopyCodeEditorGeneratedCommandLineCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> ClearInspectorStdinCommand { get; }
@@ -427,6 +447,11 @@ public partial class WorkbenchViewModel : ReactiveObject
         CodeEditorArguments = _commandTemplateService.BuildCodeEditorAiPreview(ToSettings());
     }
 
+    private void UseCodeEditorTestTemplate()
+    {
+        CodeEditorArguments = _commandTemplateService.BuildCodeEditorTest(ToSettings(), BuildTarget);
+    }
+
     private void UseCodeEditorApplyPreviewTemplate()
     {
         CodeEditorArguments = _commandTemplateService.BuildCodeEditorApplyPreview(ToSettings(), ResolveRequestId());
@@ -450,6 +475,16 @@ public partial class WorkbenchViewModel : ReactiveObject
     private void UseCodeEditorVersionTemplate()
     {
         CodeEditorArguments = _commandTemplateService.BuildCodeEditorVersion();
+    }
+
+    private async Task PasteClipboardToInspectorArgumentsAsync()
+    {
+        InspectorArguments = await _mediator.Send(new ReadClipboardTextRequest());
+    }
+
+    private async Task PasteClipboardToCodeEditorArgumentsAsync()
+    {
+        CodeEditorArguments = await _mediator.Send(new ReadClipboardTextRequest());
     }
 
     private async Task PasteClipboardToInspectorStdinAsync()

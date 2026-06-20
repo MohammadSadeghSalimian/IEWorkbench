@@ -34,6 +34,21 @@ public sealed class CommandTemplateServiceTests
     }
 
     [Fact]
+    public void BuildCodeEditorTest_UsesRepoRootAndTarget()
+    {
+        var settings = new CommandWorkspaceSettings(
+            RepoRoot: @"C:\Repos\MatrixAnalysis",
+            SolutionPath: @"C:\Repos\MatrixAnalysis\MatrixAnalysis.sln",
+            InspectorExecutablePath: "inspector",
+            CodeEditorExecutablePath: "CodeEditor.Cli",
+            DotNetExecutablePath: "dotnet");
+
+        var command = _service.BuildCodeEditorTest(settings, @"C:\Repos\MatrixAnalysis\MatrixAnalysis.sln");
+
+        command.Should().Be("test --root \"C:\\Repos\\MatrixAnalysis\" --target \"C:\\Repos\\MatrixAnalysis\\MatrixAnalysis.sln\" --output json --clipboard");
+    }
+
+    [Fact]
     public void BuildCodeEditorApplyPreview_UsesQuotedRequestId()
     {
         var settings = new CommandWorkspaceSettings(

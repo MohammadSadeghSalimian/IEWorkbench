@@ -209,7 +209,9 @@
 
                                     <WrapPanel Grid.Row="7">
                                         <Button Content="Run Inspector" Command="{Binding Workbench.RunInspectorCommand}" />
+                                        <Button Content="Paste clipboard into Inspector arguments" Command="{Binding Workbench.PasteClipboardToInspectorArgumentsCommand}" />
                                         <Button Content="Paste clipboard into Inspector stdin" Command="{Binding Workbench.PasteClipboardToInspectorStdinCommand}" />
+                                        <Button Content="Copy Inspector stdin" Command="{Binding Workbench.CopyInspectorStdinCommand}" />
                                         <Button Content="Clear Inspector stdin" Command="{Binding Workbench.ClearInspectorStdinCommand}" />
                                         <Button Content="Copy Inspector stdout" Command="{Binding Workbench.CopyInspectorStdoutCommand}" />
                                         <Button Content="Copy generated command line" Command="{Binding Workbench.CopyInspectorGeneratedCommandLineCommand}" />
@@ -233,6 +235,7 @@
                                     <TextBlock Grid.Row="0" Text="CodeEditor" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
                                     <WrapPanel Grid.Row="1" Margin="0,0,0,12">
                                         <Button Content="Template: ai-preview" Command="{Binding Workbench.UseCodeEditorAiPreviewTemplateCommand}" />
+                                        <Button Content="Template: test" Command="{Binding Workbench.UseCodeEditorTestTemplateCommand}" />
                                         <Button Content="Template: apply-preview" Command="{Binding Workbench.UseCodeEditorApplyPreviewTemplateCommand}" />
                                         <Button Content="Template: cache list" Command="{Binding Workbench.UseCodeEditorPreviewCacheListTemplateCommand}" />
                                         <Button Content="Template: clear selected" Command="{Binding Workbench.UseCodeEditorPreviewCacheClearSelectedTemplateCommand}" />
@@ -268,7 +271,9 @@
                                         <Button Content="Run CodeEditor" Command="{Binding Workbench.RunCodeEditorCommand}" />
                                         <Button Content="Run apply-preview quick" Command="{Binding Workbench.RunCodeEditorApplyPreviewCommand}" />
                                         <Button Content="Run dotnet build" Command="{Binding Workbench.RunDotNetBuildCommand}" />
+                                        <Button Content="Paste clipboard into CodeEditor arguments" Command="{Binding Workbench.PasteClipboardToCodeEditorArgumentsCommand}" />
                                         <Button Content="Paste clipboard into CodeEditor stdin" Command="{Binding Workbench.PasteClipboardToCodeEditorStdinCommand}" />
+                                        <Button Content="Copy CodeEditor stdin" Command="{Binding Workbench.CopyCodeEditorStdinCommand}" />
                                         <Button Content="Clear CodeEditor stdin" Command="{Binding Workbench.ClearCodeEditorStdinCommand}" />
                                         <Button Content="Copy CodeEditor stdout" Command="{Binding Workbench.CopyCodeEditorStdoutCommand}" />
                                         <Button Content="Copy generated command line" Command="{Binding Workbench.CopyCodeEditorGeneratedCommandLineCommand}" />

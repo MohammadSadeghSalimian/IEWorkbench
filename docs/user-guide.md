@@ -6,7 +6,7 @@ IEWorkbench is a thin WPF GUI for running:
 
 - `inspector`
 - `CodeEditor.Cli`
-- `dotnet build`
+- `dotnet`
 
 It helps coordinate the Inspector to AI to CodeEditor workflow, but it does not replace those tools and it does not perform AI reasoning itself.
 
@@ -23,7 +23,7 @@ It helps coordinate the Inspector to AI to CodeEditor workflow, but it does not 
 9. Run `CodeEditor ai-preview`.
 10. Review the result.
 11. Run `CodeEditor apply-preview`.
-12. Run `dotnet build`.
+12. Run `dotnet build` or `CodeEditor.Cli test`.
 
 ## Workbench Tab
 
@@ -41,14 +41,19 @@ Use the `Browse...` buttons instead of pasting long paths manually when possible
 The Inspector panel lets you:
 
 - enter Inspector arguments
+- paste clipboard text into the arguments box
 - enter optional stdin
+- copy stdin
 - run Inspector
 
 The CodeEditor panel lets you:
 
 - enter CodeEditor arguments
+- paste clipboard text into the arguments box
 - paste a compact plan into stdin
+- copy stdin
 - run `ai-preview`
+- run `test`
 - run `apply-preview`
 - run `dotnet build`
 
@@ -62,7 +67,7 @@ The latest result panel shows:
 - stderr
 - combined result
 
-Use the copy buttons to move stdout, stderr, or the full result back to the clipboard.
+Use the copy buttons to move stdin, stdout, stderr, or the full result back to the clipboard. This is especially useful when a command fails and you need to paste the exact diagnostics into a new AI chat.
 
 ## Command History Tab
 
@@ -116,6 +121,7 @@ Recommended CLI checks:
 ```powershell
 inspector version --format json
 CodeEditor.Cli version --output json
+CodeEditor.Cli test --root "<repo>" --target "<solution>" --output json --clipboard
 ```
 
 Use the reported executable path to confirm the expected binary is running.

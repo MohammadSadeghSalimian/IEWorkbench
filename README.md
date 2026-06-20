@@ -1,6 +1,6 @@
 # IEWorkbench
 
-IEWorkbench is a thin WPF orchestrator for `inspector`, `CodeEditor.Cli`, and `dotnet build`.
+IEWorkbench is a thin WPF orchestrator for `inspector`, `CodeEditor.Cli`, and `dotnet`.
 
 It is meant to reduce PowerShell churn while keeping Inspector and CodeEditor as the real tools.
 
@@ -31,7 +31,7 @@ It is meant to reduce PowerShell churn while keeping Inspector and CodeEditor as
 9. Run `CodeEditor ai-preview`.
 10. Review the latest result.
 11. Run `CodeEditor apply-preview`.
-12. Run `dotnet build`.
+12. Run `dotnet build` or `CodeEditor.Cli test`.
 
 ## Tabs
 
@@ -41,9 +41,11 @@ This is the main execution tab.
 
 - Configure repo, solution, executable paths, and build target.
 - Use `Browse...` to select the repo folder, solution file, executables, and build target.
-- Run Inspector, CodeEditor preview/apply-preview, and `dotnet build`.
+- Use templates for Inspector `ai-batch`, `ai-report`, `search`, and CodeEditor `ai-preview`, `test`, `apply-preview`, cache actions, and `version`.
+- Paste clipboard text directly into Inspector or CodeEditor command arguments as well as stdin boxes.
+- Run Inspector, CodeEditor preview/apply-preview/test, and `dotnet build`.
 - Review stdout, stderr, combined result, latest command line, exit code, and duration.
-- Copy stdout, stderr, or the full combined result.
+- Copy stdin, stdout, stderr, or the full combined result.
 
 ### Command History
 
@@ -98,6 +100,7 @@ Recommended commands:
 ```powershell
 inspector version --format json
 CodeEditor.Cli version --output json
+CodeEditor.Cli test --root "<repo>" --target "<solution>" --output json --clipboard
 ```
 
 Inside IEWorkbench, the version buttons also show the resolved executable path returned by each CLI. Use that to confirm PowerShell is not running an older binary from `PATH`.
@@ -119,6 +122,10 @@ If Inspector cannot open the solution, verify `Solution Path` is pointing at the
 ### Missing preview request id
 
 `apply-preview` requires the request id produced by `ai-preview`. IEWorkbench will usually pick it up from the last preview result, but if needed you can select it from Preview Cache or paste the request id into the relevant field/arguments.
+
+### Failed command needs to be shared
+
+Use the latest result copy buttons or the command history copy buttons. IEWorkbench preserves stdin, stdout, stderr, exit code, and full result text for failed commands so you can paste the exact diagnostics into ChatGPT/Codex.
 
 ## Additional Guide
 

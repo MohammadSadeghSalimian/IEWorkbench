@@ -47,6 +47,12 @@ public sealed class CommandTemplateService
         return $"ai-preview --root {Quote(settings.RepoRoot)} --solution {Quote(settings.SolutionPath)} --stdin --output json --clipboard";
     }
 
+    public string BuildCodeEditorTest(CommandWorkspaceSettings settings, string? target)
+    {
+        var resolvedTarget = string.IsNullOrWhiteSpace(target) ? settings.SolutionPath : target;
+        return $"test --root {Quote(settings.RepoRoot)} --target {Quote(resolvedTarget)} --output json --clipboard";
+    }
+
     public string BuildCodeEditorApplyPreview(CommandWorkspaceSettings settings, string? requestId)
     {
         return $"apply-preview --root {Quote(settings.RepoRoot)} --request-id {Quote(requestId)} --output json --clipboard";
