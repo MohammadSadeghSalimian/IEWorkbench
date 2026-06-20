@@ -1,0 +1,501 @@
+<Window x:Class="IEWorkbench.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Inspector Editor Workbench"
+        Width="1720"
+        Height="1040"
+        MinWidth="1320"
+        MinHeight="860">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="16"
+                Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Inspector Editor Workbench"
+                               FontSize="24"
+                               FontWeight="SemiBold" />
+                    <TextBlock Text="Generate common Inspector and CodeEditor commands, run them, and keep the workflow history in one place."
+                               Margin="0,6,0,0"
+                               Foreground="{StaticResource MutedTextBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Grid Grid.Column="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <Button Grid.Row="0" Grid.Column="0"
+                            Content="Check Inspector Version"
+                            Command="{Binding VersionPanel.CheckInspectorVersionCommand}" />
+                    <TextBlock Grid.Row="0" Grid.Column="1"
+                               VerticalAlignment="Center"
+                               Text="{Binding VersionPanel.InspectorSummary}" />
+
+                    <Button Grid.Row="1" Grid.Column="0"
+                            Content="Check CodeEditor Version"
+                            Command="{Binding VersionPanel.CheckCodeEditorVersionCommand}" />
+                    <TextBlock Grid.Row="1" Grid.Column="1"
+                               VerticalAlignment="Center"
+                               Text="{Binding VersionPanel.CodeEditorSummary}" />
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Inspector Path" Foreground="{StaticResource MutedTextBrush}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding VersionPanel.InspectorExecutablePath}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Row="2" Grid.Column="2" Text="CodeEditor Path" Foreground="{StaticResource MutedTextBrush}" Margin="20,0,0,0" />
+                    <TextBlock Grid.Row="2" Grid.Column="3" Text="{Binding VersionPanel.CodeEditorExecutablePath}" TextTrimming="CharacterEllipsis" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}">
+            <TabItem Header="Workbench">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Grid Margin="16">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Grid Grid.Column="0" Margin="0,0,12,0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Label Grid.Row="0" Grid.ColumnSpan="2" Content="Repo Root" />
+                                    <TextBox Grid.Row="1" Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding Workbench.Workspace.RepoRoot, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Grid.Row="1" Grid.Column="1" Content="Browse..." Command="{Binding Workbench.BrowseRepoRootCommand}" Margin="8,0,0,0" MinWidth="88" />
+
+                                    <Label Grid.Row="2" Grid.ColumnSpan="2" Content="Solution Path" />
+                                    <TextBox Grid.Row="3" Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding Workbench.Workspace.SolutionPath, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Grid.Row="3" Grid.Column="1" Content="Browse..." Command="{Binding Workbench.BrowseSolutionPathCommand}" Margin="8,0,0,0" MinWidth="88" />
+
+                                    <Label Grid.Row="4" Grid.ColumnSpan="2" Content="Inspector Executable Path" />
+                                    <TextBox Grid.Row="5" Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding Workbench.Workspace.InspectorExecutablePath, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Grid.Row="5" Grid.Column="1" Content="Browse..." Command="{Binding Workbench.BrowseInspectorExecutablePathCommand}" Margin="8,0,0,0" MinWidth="88" />
+                                </Grid>
+
+                                <Grid Grid.Column="1" Margin="12,0,0,0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Label Grid.Row="0" Grid.ColumnSpan="2" Content="CodeEditor Executable Path" />
+                                    <TextBox Grid.Row="1" Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding Workbench.Workspace.CodeEditorExecutablePath, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Grid.Row="1" Grid.Column="1" Content="Browse..." Command="{Binding Workbench.BrowseCodeEditorExecutablePathCommand}" Margin="8,0,0,0" MinWidth="88" />
+
+                                    <Label Grid.Row="2" Grid.ColumnSpan="2" Content="dotnet Executable Path" />
+                                    <TextBox Grid.Row="3" Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding Workbench.Workspace.DotNetExecutablePath, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Grid.Row="3" Grid.Column="1" Content="Browse..." Command="{Binding Workbench.BrowseDotNetExecutablePathCommand}" Margin="8,0,0,0" MinWidth="88" />
+
+                                    <Label Grid.Row="4" Grid.ColumnSpan="2" Content="Build Command/Target" />
+                                    <TextBox Grid.Row="5" Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding Workbench.BuildTarget, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Grid.Row="5" Grid.Column="1" Content="Browse..." Command="{Binding Workbench.BrowseBuildTargetCommand}" Margin="8,0,0,0" MinWidth="88" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="1" Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,8,0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Text="Inspector" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
+                                    <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+                                        <Button Content="Template: ai-batch" Command="{Binding Workbench.UseInspectorAiBatchTemplateCommand}" />
+                                        <Button Content="Template: ai-report" Command="{Binding Workbench.UseInspectorAiReportTemplateCommand}" />
+                                        <Button Content="Template: version" Command="{Binding Workbench.UseInspectorVersionTemplateCommand}" />
+                                        <Button Content="Template: search" Command="{Binding Workbench.UseInspectorSearchTemplateCommand}" />
+                                        <Button Content="Template: query text" Command="{Binding Workbench.UseInspectorQueryTextTemplateCommand}" />
+                                    </WrapPanel>
+
+                                    <Grid Grid.Row="2" Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="1.2*" />
+                                            <ColumnDefinition Width="0.8*" />
+                                        </Grid.ColumnDefinitions>
+
+                                        <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                            <Label Content="Type Names (one per line for ai-batch / first line used by ai-report)" />
+                                            <TextBox Style="{StaticResource MonospaceTextBoxStyle}" Height="110" Text="{Binding Workbench.InspectorTypeNames, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+
+                                        <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                            <Label Content="Search / Query Text" />
+                                            <TextBox Style="{StaticResource MonospaceTextBoxStyle}" Height="110" Text="{Binding Workbench.InspectorQueryText, UpdateSourceTrigger=PropertyChanged}" />
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <Label Grid.Row="3" Content="Inspector Command Arguments" />
+                                    <TextBox Grid.Row="4" Style="{StaticResource MonospaceTextBoxStyle}" Height="78" Text="{Binding Workbench.InspectorArguments, UpdateSourceTrigger=PropertyChanged}" />
+
+                                    <StackPanel Grid.Row="5">
+                                        <Label Content="Inspector Stdin" />
+                                        <TextBox Style="{StaticResource MonospaceTextBoxStyle}" Height="180" Text="{Binding Workbench.InspectorStandardInput, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Row="6"
+                                               Margin="0,12,0,8"
+                                               FontFamily="Consolas"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               Text="{Binding Workbench.InspectorGeneratedCommandLine}"
+                                               TextWrapping="Wrap" />
+
+                                    <WrapPanel Grid.Row="7">
+                                        <Button Content="Run Inspector" Command="{Binding Workbench.RunInspectorCommand}" />
+                                        <Button Content="Paste clipboard into Inspector stdin" Command="{Binding Workbench.PasteClipboardToInspectorStdinCommand}" />
+                                        <Button Content="Clear Inspector stdin" Command="{Binding Workbench.ClearInspectorStdinCommand}" />
+                                        <Button Content="Copy Inspector stdout" Command="{Binding Workbench.CopyInspectorStdoutCommand}" />
+                                        <Button Content="Copy generated command line" Command="{Binding Workbench.CopyInspectorGeneratedCommandLineCommand}" />
+                                    </WrapPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="8,0,0,0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <TextBlock Grid.Row="0" Text="CodeEditor" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
+                                    <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+                                        <Button Content="Template: ai-preview" Command="{Binding Workbench.UseCodeEditorAiPreviewTemplateCommand}" />
+                                        <Button Content="Template: apply-preview" Command="{Binding Workbench.UseCodeEditorApplyPreviewTemplateCommand}" />
+                                        <Button Content="Template: cache list" Command="{Binding Workbench.UseCodeEditorPreviewCacheListTemplateCommand}" />
+                                        <Button Content="Template: clear selected" Command="{Binding Workbench.UseCodeEditorPreviewCacheClearSelectedTemplateCommand}" />
+                                        <Button Content="Template: clear all" Command="{Binding Workbench.UseCodeEditorPreviewCacheClearAllTemplateCommand}" />
+                                        <Button Content="Template: version" Command="{Binding Workbench.UseCodeEditorVersionTemplateCommand}" />
+                                    </WrapPanel>
+
+                                    <Grid Grid.Row="2" Margin="0,0,0,12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Detected Request Id" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding Workbench.DetectedRequestId, Mode=OneWay}" IsReadOnly="True" />
+                                    </Grid>
+
+                                    <Label Grid.Row="3" Content="CodeEditor Command Arguments" />
+                                    <TextBox Grid.Row="4" Style="{StaticResource MonospaceTextBoxStyle}" Height="78" Text="{Binding Workbench.CodeEditorArguments, UpdateSourceTrigger=PropertyChanged}" />
+
+                                    <StackPanel Grid.Row="5">
+                                        <Label Content="CodeEditor Stdin / Compact Plan" />
+                                        <TextBox Style="{StaticResource MonospaceTextBoxStyle}" Height="180" Text="{Binding Workbench.CodeEditorStandardInput, UpdateSourceTrigger=PropertyChanged}" />
+                                    </StackPanel>
+
+                                    <TextBlock Grid.Row="6"
+                                               Margin="0,12,0,8"
+                                               FontFamily="Consolas"
+                                               Foreground="{StaticResource MutedTextBrush}"
+                                               Text="{Binding Workbench.CodeEditorGeneratedCommandLine}"
+                                               TextWrapping="Wrap" />
+
+                                    <WrapPanel Grid.Row="7">
+                                        <Button Content="Run CodeEditor" Command="{Binding Workbench.RunCodeEditorCommand}" />
+                                        <Button Content="Run apply-preview quick" Command="{Binding Workbench.RunCodeEditorApplyPreviewCommand}" />
+                                        <Button Content="Run dotnet build" Command="{Binding Workbench.RunDotNetBuildCommand}" />
+                                        <Button Content="Paste clipboard into CodeEditor stdin" Command="{Binding Workbench.PasteClipboardToCodeEditorStdinCommand}" />
+                                        <Button Content="Clear CodeEditor stdin" Command="{Binding Workbench.ClearCodeEditorStdinCommand}" />
+                                        <Button Content="Copy CodeEditor stdout" Command="{Binding Workbench.CopyCodeEditorStdoutCommand}" />
+                                        <Button Content="Copy generated command line" Command="{Binding Workbench.CopyCodeEditorGeneratedCommandLineCommand}" />
+                                    </WrapPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock Grid.Column="0" Text="Latest Status" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Padding="10,4" CornerRadius="8" Margin="0,0,18,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#30414F" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Workbench.LatestWasSuccessful}" Value="True">
+                                                    <Setter Property="Background" Value="#234C3C" />
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Workbench.LatestWasSuccessful}" Value="False">
+                                                    <Setter Property="Background" Value="#5B2A2A" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding Workbench.LatestStatusText}" FontWeight="SemiBold" Foreground="White" />
+                                </Border>
+
+                                <TextBlock Grid.Column="2" Text="Exit Code" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="3" Text="{Binding Workbench.LatestExitCode}" VerticalAlignment="Center" Margin="0,0,18,0" />
+                                <TextBlock Grid.Column="4" Text="Duration" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="5" Text="{Binding Workbench.LatestDuration}" VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+
+                        <Grid Grid.Row="3">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <WrapPanel Grid.Row="0" Margin="0,0,0,8">
+                                <Button Content="Copy latest stdout" Command="{Binding Workbench.CopyLatestStdoutCommand}" />
+                                <Button Content="Copy latest stderr" Command="{Binding Workbench.CopyLatestStderrCommand}" />
+                                <Button Content="Copy latest full result" Command="{Binding Workbench.CopyLatestFullResultCommand}" />
+                                <Button Content="Clear output" Command="{Binding Workbench.ClearLatestResultCommand}" />
+                            </WrapPanel>
+
+                            <StackPanel Grid.Row="1" Margin="0,0,0,12">
+                                <TextBlock Text="Latest Command" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <TextBox Style="{StaticResource MonospaceTextBoxStyle}" Height="70" Text="{Binding Workbench.LatestCommandLine, Mode=OneWay}" IsReadOnly="True" />
+                                <TextBlock Text="Started" Margin="0,10,0,4" Foreground="{StaticResource MutedTextBrush}" />
+                                <TextBlock Text="{Binding Workbench.LatestStartedAt}" />
+                            </StackPanel>
+
+                            <Grid Grid.Row="2">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="{Binding Workbench.LatestStdoutFormatLabel}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <TextBox Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding Workbench.LatestStdoutDisplay, Mode=OneWay}" IsReadOnly="True" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0">
+                                    <TextBlock Text="Stderr" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <TextBox Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding Workbench.LatestStderr, Mode=OneWay}" IsReadOnly="True" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="8,0,0,0">
+                                    <TextBlock Text="Full Result" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                    <TextBox Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding Workbench.LatestFullResult, Mode=OneWay}" IsReadOnly="True" />
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Command History">
+                <Grid Margin="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.2*" />
+                        <ColumnDefinition Width="1*" />
+                    </Grid.ColumnDefinitions>
+                    <DataGrid Grid.Column="0"
+                              ItemsSource="{Binding CommandHistory.HistoryEntries}"
+                              SelectedItem="{Binding CommandHistory.SelectedEntry}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              Margin="0,0,12,0">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Timestamp" Binding="{Binding Result.StartedAt}" Width="170" />
+                            <DataGridTextColumn Header="Tool" Binding="{Binding Result.ToolName}" Width="90" />
+                            <DataGridTextColumn Header="Exit" Binding="{Binding Result.ExitCode}" Width="60" />
+                            <DataGridTextColumn Header="Duration" Binding="{Binding Result.Duration}" Width="110" />
+                            <DataGridTextColumn Header="RequestId" Binding="{Binding RequestId}" Width="170" />
+                            <DataGridTextColumn Header="Arguments" Binding="{Binding Arguments}" Width="260" />
+                            <DataGridTextColumn Header="Stdout Preview" Binding="{Binding Result.StandardOutput}" Width="280" />
+                            <DataGridTextColumn Header="Stderr Preview" Binding="{Binding Result.StandardError}" Width="220" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <WrapPanel Grid.Row="0" Margin="0,0,0,12">
+                                <Button Content="Copy command" Command="{Binding CommandHistory.CopyCommandCommand}" />
+                                <Button Content="Copy stdin" Command="{Binding CommandHistory.CopyStandardInputCommand}" />
+                                <Button Content="Copy stdout" Command="{Binding CommandHistory.CopyStandardOutputCommand}" />
+                                <Button Content="Copy stderr" Command="{Binding CommandHistory.CopyStandardErrorCommand}" />
+                            </WrapPanel>
+
+                            <Grid Grid.Row="1" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Detected Request Id" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                <TextBox Grid.Column="1" Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding CommandHistory.SelectedRequestId, Mode=OneWay}" IsReadOnly="True" />
+                            </Grid>
+
+                            <Grid Grid.Row="2">
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="Auto" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                    <RowDefinition Height="*" />
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Full Command Line" FontWeight="SemiBold" Margin="0,0,0,6" />
+                                <TextBox Grid.Row="1" Style="{StaticResource MonospaceTextBoxStyle}" Height="70" Text="{Binding CommandHistory.SelectedCommandLine, Mode=OneWay}" IsReadOnly="True" />
+                                <TextBox Grid.Row="2" Style="{StaticResource MonospaceTextBoxStyle}" Margin="0,10,0,0" Text="{Binding CommandHistory.SelectedStandardInput, Mode=OneWay}" IsReadOnly="True" />
+                                <TextBox Grid.Row="3" Style="{StaticResource MonospaceTextBoxStyle}" Margin="0,10,0,0" Text="{Binding CommandHistory.SelectedStandardOutput, Mode=OneWay}" IsReadOnly="True" />
+                                <TextBox Grid.Row="4" Style="{StaticResource MonospaceTextBoxStyle}" Margin="0,10,0,0" Text="{Binding CommandHistory.SelectedStandardError, Mode=OneWay}" IsReadOnly="True" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Preview Cache">
+                <Grid Margin="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16" Margin="0,0,0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                                <Label Content="Repo Root" />
+                                <TextBox Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding PreviewCache.Workspace.RepoRoot, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="12,0,0,0">
+                                <Label Content="Selected Request Id" />
+                                <TextBox Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding PreviewCache.SelectedRequestId, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+                        <Button Content="List preview cache" Command="{Binding PreviewCache.LoadPreviewCacheCommand}" />
+                        <Button Content="Apply selected preview" Command="{Binding PreviewCache.ApplySelectedPreviewCommand}" />
+                        <Button Content="Clear selected preview" Command="{Binding PreviewCache.ClearSelectedPreviewCommand}" />
+                        <Button Content="Clear all previews" Command="{Binding PreviewCache.ClearAllPreviewsCommand}" />
+                        <Button Content="Copy selected request id" Command="{Binding PreviewCache.CopySelectedRequestIdCommand}" />
+                        <Button Content="Copy selected cache path" Command="{Binding PreviewCache.CopySelectedCachePathCommand}" />
+                    </WrapPanel>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.1*" />
+                            <ColumnDefinition Width="0.9*" />
+                        </Grid.ColumnDefinitions>
+                        <DataGrid Grid.Column="0"
+                                  ItemsSource="{Binding PreviewCache.Entries}"
+                                  SelectedItem="{Binding PreviewCache.SelectedEntry}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  Margin="0,0,12,0">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Request Id" Binding="{Binding RequestId}" Width="220" />
+                                <DataGridTextColumn Header="Created" Binding="{Binding CreatedAtUtc}" Width="180" />
+                                <DataGridTextColumn Header="Solution" Binding="{Binding SolutionPath}" Width="280" />
+                                <DataGridTextColumn Header="Ops" Binding="{Binding OperationCount}" Width="60" />
+                                <DataGridTextColumn Header="Cache Path" Binding="{Binding CachePath}" Width="320" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+
+                        <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="10" Padding="16">
+                            <StackPanel>
+                                <TextBlock Text="Selected Cache Entry" FontWeight="SemiBold" FontSize="18" Margin="0,0,0,12" />
+                                <TextBlock Text="Request Id" Foreground="{StaticResource MutedTextBrush}" />
+                                <TextBlock Text="{Binding PreviewCache.SelectedEntry.RequestId}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                                <TextBlock Text="Created" Foreground="{StaticResource MutedTextBrush}" />
+                                <TextBlock Text="{Binding PreviewCache.SelectedEntry.CreatedAtUtc}" Margin="0,0,0,10" />
+                                <TextBlock Text="Solution Path" Foreground="{StaticResource MutedTextBrush}" />
+                                <TextBlock Text="{Binding PreviewCache.SelectedEntry.SolutionPath}" Margin="0,0,0,10" TextWrapping="Wrap" />
+                                <TextBlock Text="Cache Path" Foreground="{StaticResource MutedTextBrush}" />
+                                <TextBox Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding PreviewCache.SelectedEntry.CachePath, Mode=OneWay}" IsReadOnly="True" Height="140" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>

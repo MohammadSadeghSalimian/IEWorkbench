@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/IEWorkbench.App/IEWorkbench.App.csproj" />
+    <Project Path="src/IEWorkbench.Core/IEWorkbench.Core.csproj" />
+    <Project Path="src/IEWorkbench.Infrastructure/IEWorkbench.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/IEWorkbench.Core.Tests/IEWorkbench.Core.Tests.csproj" />
+  </Folder>
+</Solution>
