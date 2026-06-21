@@ -95,8 +95,13 @@ public sealed class ToolCommandRequestFactory
         return string.IsNullOrWhiteSpace(candidate) ? Environment.CurrentDirectory : candidate.Trim();
     }
 
+    // Preserve an empty (but non-null) string rather than collapsing it to null: a null
+    // StandardInput tells ProcessRunner not to redirect stdin at all, which means a child process
+    // invoked with --stdin inherits this (GUI, console-less) process's stdin handle and can hang
+    // forever waiting for input that will never arrive. An empty, redirected stdin is closed
+    // immediately (EOF), so a CLI reading from it fails fast instead of hanging.
     private static string? NormalizeInput(string? text)
     {
-        return string.IsNullOrWhiteSpace(text) ? null : text.Replace("\r\n", "\n", StringComparison.Ordinal);
+        return text?.Replace("\r\n", "\n", StringComparison.Ordinal);
     }
 }

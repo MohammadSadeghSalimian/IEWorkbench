@@ -17,8 +17,10 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<IEWorkbench.Core.Interfaces.IUserSettingsService, IEWorkbench.Infrastructure.Services.UserSettingsService>();
         services.AddSingleton<IEWorkbench.Core.Services.CommandTemplateService>();
         services.AddSingleton<IEWorkbench.Core.Services.ToolCommandRequestFactory>();
+        services.AddSingleton<IEWorkbench.Core.Services.GitWorkflowService>();
 
         services.AddTransient<Mediator.IRequestHandler<IEWorkbench.Core.Requests.ApplyPreviewRequest, IEWorkbench.Core.Models.ToolCommandResult>, IEWorkbench.Infrastructure.Handlers.ApplyPreviewRequestHandler>();
+        services.AddTransient<Mediator.IRequestHandler<IEWorkbench.Core.Requests.RunGitWorkflowRequest, IEWorkbench.Core.Models.GitWorkflowResult>, IEWorkbench.Infrastructure.Handlers.RunGitWorkflowRequestHandler>();
         services.AddTransient<Mediator.IRequestHandler<IEWorkbench.Core.Requests.CheckToolVersionRequest, IEWorkbench.Core.Models.ToolVersionInfo>, IEWorkbench.Infrastructure.Handlers.CheckToolVersionRequestHandler>();
         services.AddTransient<Mediator.IRequestHandler<IEWorkbench.Core.Requests.ClearPreviewCacheRequest, IEWorkbench.Core.Models.ToolCommandResult>, IEWorkbench.Infrastructure.Handlers.ClearPreviewCacheRequestHandler>();
         services.AddTransient<Mediator.IRequestHandler<IEWorkbench.Core.Requests.LoadPreviewCacheRequest, System.Collections.Generic.IReadOnlyList<IEWorkbench.Core.Models.PreviewCacheEntry>>, IEWorkbench.Infrastructure.Handlers.LoadPreviewCacheRequestHandler>();

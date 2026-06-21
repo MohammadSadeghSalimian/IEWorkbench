@@ -54,4 +54,25 @@ public sealed class ToolCommandRequestFactoryTests
 
         request.Arguments.Should().Be($"apply-preview --root \"{Settings.RepoRoot}\" --request-id \"preview-123\" --output json --clipboard");
     }
+
+    [Fact]
+    public void CreateCodeEditorRequest_EmptyStandardInput_StaysEmptyNotNull()
+    {
+        // Regression: an empty (but non-null) StandardInput must be preserved so ProcessRunner
+        // redirects and immediately closes stdin (clean EOF), instead of collapsing to null and
+        // leaving stdin unredirected, which can hang a --stdin command forever in a GUI process
+        // with no console attached.
+        var request = _factory.CreateCodeEditorRequest(Settings, "ai-preview --stdin --output json", string.Empty);
+
+        request.StandardInput.Should().NotBeNull();
+        request.StandardInput.Should().BeEmpty();
+    }
+
+    [Fact]
+    public void CreateInspectorRequest_NullStandardInput_StaysNull()
+    {
+        var request = _factory.CreateInspectorRequest(Settings, "ai-batch --ai true", null);
+
+        request.StandardInput.Should().BeNull();
+    }
 }

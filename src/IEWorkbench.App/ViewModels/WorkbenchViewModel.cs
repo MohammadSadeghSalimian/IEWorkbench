@@ -48,7 +48,11 @@ public partial class WorkbenchViewModel : ReactiveObject
         var canRunCodeEditor = this.WhenAnyValue(
                 viewModel => viewModel.Workspace.CodeEditorExecutablePath,
                 viewModel => viewModel.CodeEditorArguments,
-                (path, arguments) => !string.IsNullOrWhiteSpace(path) && !string.IsNullOrWhiteSpace(arguments))
+                viewModel => viewModel.CodeEditorStandardInput,
+                (path, arguments, standardInput) =>
+                    !string.IsNullOrWhiteSpace(path) &&
+                    !string.IsNullOrWhiteSpace(arguments) &&
+                    (!RequiresStdinPlan(arguments) || !string.IsNullOrWhiteSpace(standardInput)))
             .ObserveOn(RxSchedulers.MainThreadScheduler);
         var canRunCodeEditorApplyPreview = this.WhenAnyValue(
                 viewModel => viewModel.Workspace.CodeEditorExecutablePath,
@@ -106,11 +110,23 @@ public partial class WorkbenchViewModel : ReactiveObject
         var canClearCodeEditorStdin = this.WhenAnyValue(viewModel => viewModel.CodeEditorStandardInput)
             .Select(text => !string.IsNullOrWhiteSpace(text))
             .ObserveOn(RxSchedulers.MainThreadScheduler);
+        var canRunGit = this.WhenAnyValue(viewModel => viewModel.Workspace.RepoRoot)
+            .Select(repoRoot => !string.IsNullOrWhiteSpace(repoRoot))
+            .ObserveOn(RxSchedulers.MainThreadScheduler);
+        var canCommitGit = this.WhenAnyValue(
+                viewModel => viewModel.Workspace.RepoRoot,
+                viewModel => viewModel.GitCommitMessage,
+                (repoRoot, commitMessage) => !string.IsNullOrWhiteSpace(repoRoot) && !string.IsNullOrWhiteSpace(commitMessage))
+            .ObserveOn(RxSchedulers.MainThreadScheduler);
 
         RunInspectorCommand = ReactiveCommand.CreateFromTask(RunInspectorAsync, canRunInspector, outputScheduler: RxSchedulers.MainThreadScheduler);
         RunCodeEditorCommand = ReactiveCommand.CreateFromTask(RunCodeEditorAsync, canRunCodeEditor, outputScheduler: RxSchedulers.MainThreadScheduler);
         RunCodeEditorApplyPreviewCommand = ReactiveCommand.CreateFromTask(RunCodeEditorApplyPreviewAsync, canRunCodeEditorApplyPreview, outputScheduler: RxSchedulers.MainThreadScheduler);
         RunDotNetBuildCommand = ReactiveCommand.CreateFromTask(RunDotNetBuildAsync, canRunDotNetBuild, outputScheduler: RxSchedulers.MainThreadScheduler);
+        RunGitStatusCommand = ReactiveCommand.CreateFromTask(RunGitStatusAsync, canRunGit, outputScheduler: RxSchedulers.MainThreadScheduler);
+        RunGitCommitCommand = ReactiveCommand.CreateFromTask(RunGitCommitAsync, canCommitGit, outputScheduler: RxSchedulers.MainThreadScheduler);
+        RunGitPushCommand = ReactiveCommand.CreateFromTask(RunGitPushAsync, canRunGit, outputScheduler: RxSchedulers.MainThreadScheduler);
+        RunGitCommitAndPushCommand = ReactiveCommand.CreateFromTask(RunGitCommitAndPushAsync, canCommitGit, outputScheduler: RxSchedulers.MainThreadScheduler);
 
         BrowseRepoRootCommand = ReactiveCommand.CreateFromTask(BrowseRepoRootAsync, outputScheduler: RxSchedulers.MainThreadScheduler);
         BrowseSolutionPathCommand = ReactiveCommand.CreateFromTask(BrowseSolutionPathAsync, outputScheduler: RxSchedulers.MainThreadScheduler);
@@ -161,6 +177,10 @@ public partial class WorkbenchViewModel : ReactiveObject
             RunCodeEditorCommand.ThrownExceptions,
             RunCodeEditorApplyPreviewCommand.ThrownExceptions,
             RunDotNetBuildCommand.ThrownExceptions,
+            RunGitStatusCommand.ThrownExceptions,
+            RunGitCommitCommand.ThrownExceptions,
+            RunGitPushCommand.ThrownExceptions,
+            RunGitCommitAndPushCommand.ThrownExceptions,
             PasteClipboardToInspectorArgumentsCommand.ThrownExceptions,
             PasteClipboardToCodeEditorArgumentsCommand.ThrownExceptions,
             PasteClipboardToInspectorStdinCommand.ThrownExceptions,
@@ -235,6 +255,7 @@ public partial class WorkbenchViewModel : ReactiveObject
     [Reactive] public partial string LastCodeEditorStdout { get; set; } = string.Empty;
     [Reactive] public partial string InspectorGeneratedCommandLine { get; set; } = string.Empty;
     [Reactive] public partial string CodeEditorGeneratedCommandLine { get; set; } = string.Empty;
+    [Reactive] public partial string GitCommitMessage { get; set; } = string.Empty;
 
     public bool LatestWasSuccessful => LatestExitCode == 0;
 
@@ -250,6 +271,10 @@ public partial class WorkbenchViewModel : ReactiveObject
     public ReactiveCommand<RxUnit, RxUnit> RunCodeEditorCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> RunCodeEditorApplyPreviewCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> RunDotNetBuildCommand { get; }
+    public ReactiveCommand<RxUnit, RxUnit> RunGitStatusCommand { get; }
+    public ReactiveCommand<RxUnit, RxUnit> RunGitCommitCommand { get; }
+    public ReactiveCommand<RxUnit, RxUnit> RunGitPushCommand { get; }
+    public ReactiveCommand<RxUnit, RxUnit> RunGitCommitAndPushCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> UseInspectorAiBatchTemplateCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> UseInspectorAiReportTemplateCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> UseInspectorVersionTemplateCommand { get; }
@@ -392,6 +417,18 @@ public partial class WorkbenchViewModel : ReactiveObject
         ApplyLatestResult(result);
     }
 
+    /// <summary>
+    /// True when the given CLI arguments include --stdin, meaning the process will block reading
+    /// a plan from standard input. Used to keep the Run button disabled until a plan is pasted,
+    /// instead of launching a process that can hang waiting for input that never arrives.
+    /// </summary>
+    private static bool RequiresStdinPlan(string arguments)
+    {
+        return arguments
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Any(token => string.Equals(token, "--stdin", StringComparison.OrdinalIgnoreCase));
+    }
+
     private async Task RunCodeEditorApplyPreviewAsync()
     {
         var requestId = ResolveRequestId();
@@ -413,6 +450,47 @@ public partial class WorkbenchViewModel : ReactiveObject
         var request = _requestFactory.CreateDotNetBuildRequest(ToSettings(), BuildTarget);
         var result = await _mediator.Send(new RunDotNetBuildRequest(request));
         ApplyLatestResult(result);
+    }
+
+    private async Task RunGitStatusAsync()
+    {
+        var result = await _mediator.Send(new RunGitWorkflowRequest(Workspace.RepoRoot, GitWorkflowMode.Status, null));
+        ApplyGitResult(result);
+    }
+
+    private async Task RunGitCommitAsync()
+    {
+        var result = await _mediator.Send(new RunGitWorkflowRequest(Workspace.RepoRoot, GitWorkflowMode.Commit, GitCommitMessage));
+        ApplyGitResult(result);
+    }
+
+    private async Task RunGitPushAsync()
+    {
+        var result = await _mediator.Send(new RunGitWorkflowRequest(Workspace.RepoRoot, GitWorkflowMode.Push, null));
+        ApplyGitResult(result);
+    }
+
+    private async Task RunGitCommitAndPushAsync()
+    {
+        var result = await _mediator.Send(new RunGitWorkflowRequest(Workspace.RepoRoot, GitWorkflowMode.CommitAndPush, GitCommitMessage));
+        ApplyGitResult(result);
+    }
+
+    private void ApplyGitResult(GitWorkflowResult result)
+    {
+        var markdown = GitWorkflowReportRenderer.Render(result);
+        var synthetic = new ToolCommandResult(
+            ToolName: "Git",
+            CommandLine: $"git ({result.Mode})",
+            WorkingDirectory: Workspace.RepoRoot,
+            ExitCode: result.Success ? 0 : 1,
+            Duration: TimeSpan.Zero,
+            StandardOutput: markdown,
+            StandardError: result.ErrorMessage ?? string.Empty,
+            StandardInput: null,
+            StartedAt: DateTimeOffset.Now,
+            FinishedAt: DateTimeOffset.Now);
+        ApplyLatestResult(synthetic);
     }
 
     private void UseInspectorAiBatchTemplate()
