@@ -57,14 +57,20 @@ public partial class WorkbenchViewModel : ReactiveObject
         var canRunCodeEditorApplyPreview = this.WhenAnyValue(
                 viewModel => viewModel.Workspace.CodeEditorExecutablePath,
                 viewModel => viewModel.DetectedRequestId,
-                (path, detectedRequestId) =>
-                    !string.IsNullOrWhiteSpace(path) &&
-                    !string.IsNullOrWhiteSpace(detectedRequestId))
+                WorkbenchCommandAvailability.CanRunApplyPreview)
             .ObserveOn(RxSchedulers.MainThreadScheduler);
         var canRunDotNetBuild = this.WhenAnyValue(
                 viewModel => viewModel.Workspace.DotNetExecutablePath,
                 viewModel => viewModel.BuildTarget,
                 (path, buildTarget) => !string.IsNullOrWhiteSpace(path) && !string.IsNullOrWhiteSpace(buildTarget))
+            .ObserveOn(RxSchedulers.MainThreadScheduler);
+        var canRunCodeEditorTest = this.WhenAnyValue(
+                viewModel => viewModel.Workspace.CodeEditorExecutablePath,
+                viewModel => viewModel.BuildTarget,
+                viewModel => viewModel.Workspace.SolutionPath,
+                (path, buildTarget, solutionPath) =>
+                    !string.IsNullOrWhiteSpace(path) &&
+                    (!string.IsNullOrWhiteSpace(buildTarget) || !string.IsNullOrWhiteSpace(solutionPath)))
             .ObserveOn(RxSchedulers.MainThreadScheduler);
         var canCopyLatestStdout = this.WhenAnyValue(viewModel => viewModel.LatestStdout)
             .Select(text => !string.IsNullOrWhiteSpace(text))
@@ -123,6 +129,7 @@ public partial class WorkbenchViewModel : ReactiveObject
         RunCodeEditorCommand = ReactiveCommand.CreateFromTask(RunCodeEditorAsync, canRunCodeEditor, outputScheduler: RxSchedulers.MainThreadScheduler);
         RunCodeEditorApplyPreviewCommand = ReactiveCommand.CreateFromTask(RunCodeEditorApplyPreviewAsync, canRunCodeEditorApplyPreview, outputScheduler: RxSchedulers.MainThreadScheduler);
         RunDotNetBuildCommand = ReactiveCommand.CreateFromTask(RunDotNetBuildAsync, canRunDotNetBuild, outputScheduler: RxSchedulers.MainThreadScheduler);
+        RunCodeEditorTestCommand = ReactiveCommand.CreateFromTask(RunCodeEditorTestAsync, canRunCodeEditorTest, outputScheduler: RxSchedulers.MainThreadScheduler);
         RunGitStatusCommand = ReactiveCommand.CreateFromTask(RunGitStatusAsync, canRunGit, outputScheduler: RxSchedulers.MainThreadScheduler);
         RunGitCommitCommand = ReactiveCommand.CreateFromTask(RunGitCommitAsync, canCommitGit, outputScheduler: RxSchedulers.MainThreadScheduler);
         RunGitPushCommand = ReactiveCommand.CreateFromTask(RunGitPushAsync, canRunGit, outputScheduler: RxSchedulers.MainThreadScheduler);
@@ -177,6 +184,7 @@ public partial class WorkbenchViewModel : ReactiveObject
             RunCodeEditorCommand.ThrownExceptions,
             RunCodeEditorApplyPreviewCommand.ThrownExceptions,
             RunDotNetBuildCommand.ThrownExceptions,
+            RunCodeEditorTestCommand.ThrownExceptions,
             RunGitStatusCommand.ThrownExceptions,
             RunGitCommitCommand.ThrownExceptions,
             RunGitPushCommand.ThrownExceptions,
@@ -256,6 +264,8 @@ public partial class WorkbenchViewModel : ReactiveObject
     [Reactive] public partial string InspectorGeneratedCommandLine { get; set; } = string.Empty;
     [Reactive] public partial string CodeEditorGeneratedCommandLine { get; set; } = string.Empty;
     [Reactive] public partial string GitCommitMessage { get; set; } = string.Empty;
+    [Reactive] public partial bool? LatestSafeToApply { get; set; }
+    [Reactive] public partial bool? LatestFilesWritten { get; set; }
 
     public bool LatestWasSuccessful => LatestExitCode == 0;
 
@@ -271,6 +281,7 @@ public partial class WorkbenchViewModel : ReactiveObject
     public ReactiveCommand<RxUnit, RxUnit> RunCodeEditorCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> RunCodeEditorApplyPreviewCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> RunDotNetBuildCommand { get; }
+    public ReactiveCommand<RxUnit, RxUnit> RunCodeEditorTestCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> RunGitStatusCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> RunGitCommitCommand { get; }
     public ReactiveCommand<RxUnit, RxUnit> RunGitPushCommand { get; }
@@ -452,6 +463,15 @@ public partial class WorkbenchViewModel : ReactiveObject
         ApplyLatestResult(result);
     }
 
+    private async Task RunCodeEditorTestAsync()
+    {
+        var settings = ToSettings();
+        var arguments = _commandTemplateService.BuildCodeEditorTest(settings, BuildTarget);
+        var request = _requestFactory.CreateCodeEditorRequest(settings, arguments, standardInput: null);
+        var result = await _mediator.Send(new RunCodeEditorCommandRequest(request));
+        ApplyLatestResult(result);
+    }
+
     private async Task RunGitStatusAsync()
     {
         var result = await _mediator.Send(new RunGitWorkflowRequest(Workspace.RepoRoot, GitWorkflowMode.Status, null));
@@ -611,8 +631,28 @@ public partial class WorkbenchViewModel : ReactiveObject
         }
 
         UpdateDetectedRequestId(result.StandardOutput, result.StandardInput, CodeEditorStandardInput);
+        ApplyMarkdownSummary(result.StandardOutput);
         this.RaisePropertyChanged(nameof(LatestWasSuccessful));
         this.RaisePropertyChanged(nameof(LatestStatusText));
+    }
+
+    /// <summary>
+    /// Lets the Workbench understand a CodeEditor --output markdown report well enough to drive
+    /// the UI without requiring JSON: safe-to-apply and files-written are parsed directly from
+    /// the report text (see CodeEditorMarkdownResultParser).
+    /// </summary>
+    private void ApplyMarkdownSummary(string standardOutput)
+    {
+        if (!CodeEditorMarkdownResultParser.LooksLikeCodeEditorMarkdown(standardOutput))
+        {
+            LatestSafeToApply = null;
+            LatestFilesWritten = null;
+            return;
+        }
+
+        var summary = CodeEditorMarkdownResultParser.Parse(standardOutput);
+        LatestSafeToApply = summary.SafeToApply;
+        LatestFilesWritten = summary.FilesWritten;
     }
 
     private void ClearLatestResult()
@@ -626,6 +666,8 @@ public partial class WorkbenchViewModel : ReactiveObject
         LatestStdoutFormatLabel = "Stdout";
         LatestStderr = string.Empty;
         LatestFullResult = string.Empty;
+        LatestSafeToApply = null;
+        LatestFilesWritten = null;
         this.RaisePropertyChanged(nameof(LatestWasSuccessful));
         this.RaisePropertyChanged(nameof(LatestStatusText));
     }
@@ -638,6 +680,8 @@ public partial class WorkbenchViewModel : ReactiveObject
         LatestStdoutFormatLabel = "Stdout";
         LatestStderr = exception.ToString();
         LatestFullResult = exception.ToString();
+        LatestSafeToApply = null;
+        LatestFilesWritten = null;
         this.RaisePropertyChanged(nameof(LatestWasSuccessful));
         this.RaisePropertyChanged(nameof(LatestStatusText));
     }

@@ -45,7 +45,40 @@ public sealed class CommandTemplateServiceTests
 
         var command = _service.BuildCodeEditorTest(settings, @"C:\Repos\MatrixAnalysis\MatrixAnalysis.sln");
 
-        command.Should().Be("test --root \"C:\\Repos\\MatrixAnalysis\" --target \"C:\\Repos\\MatrixAnalysis\\MatrixAnalysis.sln\" --output json --clipboard");
+        command.Should().Be("test --root \"C:\\Repos\\MatrixAnalysis\" --target \"C:\\Repos\\MatrixAnalysis\\MatrixAnalysis.sln\" --output markdown --clipboard");
+    }
+
+    [Fact]
+    public void BuildCodeEditorTest_MatrixAnalysisExample_MatchesExactExpectedCommand()
+    {
+        var settings = new CommandWorkspaceSettings(
+            RepoRoot: @"C:\Users\Sadegh\source\repos\MatrixAnalysis",
+            SolutionPath: @"C:\Users\Sadegh\source\repos\MatrixAnalysis\MatrixAnalysis.sln",
+            InspectorExecutablePath: "inspector",
+            CodeEditorExecutablePath: "CodeEditor.Cli",
+            DotNetExecutablePath: "dotnet");
+
+        var command = _service.BuildCodeEditorTest(settings, @"C:\Users\Sadegh\source\repos\MatrixAnalysis\MatrixAnalysis.sln");
+
+        command.Should().Be(
+            "test --root \"C:\\Users\\Sadegh\\source\\repos\\MatrixAnalysis\" " +
+            "--target \"C:\\Users\\Sadegh\\source\\repos\\MatrixAnalysis\\MatrixAnalysis.sln\" " +
+            "--output markdown --clipboard");
+    }
+
+    [Fact]
+    public void BuildCodeEditorTest_NoTargetGiven_FallsBackToSolutionPath()
+    {
+        var settings = new CommandWorkspaceSettings(
+            RepoRoot: @"C:\Repos\MatrixAnalysis",
+            SolutionPath: @"C:\Repos\MatrixAnalysis\MatrixAnalysis.sln",
+            InspectorExecutablePath: "inspector",
+            CodeEditorExecutablePath: "CodeEditor.Cli",
+            DotNetExecutablePath: "dotnet");
+
+        var command = _service.BuildCodeEditorTest(settings, target: null);
+
+        command.Should().Be("test --root \"C:\\Repos\\MatrixAnalysis\" --target \"C:\\Repos\\MatrixAnalysis\\MatrixAnalysis.sln\" --output markdown --clipboard");
     }
 
     [Fact]

@@ -7,6 +7,10 @@ public static class RequestIdExtractor
 {
     private static readonly Regex RequestIdRegex = new("\"requestId\"\\s*:\\s*\"(?<value>[^\"]+)\"", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+    // Matches CodeEditor's Markdown report line: "Request id: <value>" (see MarkdownReportRenderer).
+    private static readonly Regex MarkdownRequestIdRegex = new(
+        "^Request id:\\s*(?<value>\\S+)", RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.Multiline | RegexOptions.IgnoreCase);
+
     public static string? TryExtract(params string?[] texts)
     {
         foreach (var text in texts)
@@ -36,7 +40,13 @@ public static class RequestIdExtractor
         catch (JsonException)
         {
             var match = RequestIdRegex.Match(text);
-            return match.Success ? match.Groups["value"].Value : null;
+            if (match.Success)
+            {
+                return match.Groups["value"].Value;
+            }
+
+            var markdownMatch = MarkdownRequestIdRegex.Match(text);
+            return markdownMatch.Success ? markdownMatch.Groups["value"].Value : null;
         }
     }
 

@@ -50,7 +50,7 @@ public sealed class CommandTemplateService
     public string BuildCodeEditorTest(CommandWorkspaceSettings settings, string? target)
     {
         var resolvedTarget = string.IsNullOrWhiteSpace(target) ? settings.SolutionPath : target;
-        return $"test --root {Quote(settings.RepoRoot)} --target {Quote(resolvedTarget)} --output json --clipboard";
+        return $"test --root {Quote(settings.RepoRoot)} --target {Quote(resolvedTarget)} --output markdown --clipboard";
     }
 
     public string BuildCodeEditorApplyPreview(CommandWorkspaceSettings settings, string? requestId)

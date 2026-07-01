@@ -260,8 +260,8 @@
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="*" />
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="Detected Request Id" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
-                                        <TextBox Grid.Column="1" Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding Workbench.DetectedRequestId, Mode=OneWay}" IsReadOnly="True" />
+                                        <TextBlock Grid.Column="0" Text="Request Id" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Style="{StaticResource MonospaceTextBoxStyle}" Text="{Binding Workbench.DetectedRequestId, UpdateSourceTrigger=PropertyChanged}" ToolTip="Auto-detected after a successful preview, or paste/type a request id manually to enable apply-preview." />
                                     </Grid>
 
                                     <Label Grid.Row="3" Content="CodeEditor Command Arguments" />
@@ -289,6 +289,7 @@
                                         <TextBlock Text="Build / Test" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,4" />
                                         <WrapPanel Margin="0,0,0,10">
                                             <Button Content="Run dotnet build" Command="{Binding Workbench.RunDotNetBuildCommand}" />
+                                            <Button Content="Run tests" Command="{Binding Workbench.RunCodeEditorTestCommand}" ToolTip="Runs CodeEditor's test command against the Build Command/Target (or solution path if empty) and shows a Markdown report." />
                                         </WrapPanel>
 
                                         <TextBlock Text="Clipboard / Reports" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,0,4" />
@@ -347,6 +348,9 @@
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
 
@@ -371,7 +375,13 @@
                                 <TextBlock Grid.Column="2" Text="Exit Code" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
                                 <TextBlock Grid.Column="3" Text="{Binding Workbench.LatestExitCode}" VerticalAlignment="Center" Margin="0,0,18,0" />
                                 <TextBlock Grid.Column="4" Text="Duration" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
-                                <TextBlock Grid.Column="5" Text="{Binding Workbench.LatestDuration}" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="5" Text="{Binding Workbench.LatestDuration}" VerticalAlignment="Center" Margin="0,0,18,0" />
+                                <TextBlock Grid.Column="6" Text="Safe to apply" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="7" Text="{Binding Workbench.LatestSafeToApply, TargetNullValue=n/a}" VerticalAlignment="Center" Margin="0,0,18,0" />
+                                <StackPanel Grid.Column="8" Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <TextBlock Text="Files written" Foreground="{StaticResource MutedTextBrush}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Workbench.LatestFilesWritten, TargetNullValue=n/a}" VerticalAlignment="Center" />
+                                </StackPanel>
                             </Grid>
                         </Border>
 

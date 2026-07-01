@@ -20,10 +20,11 @@ It helps coordinate the Inspector to AI to CodeEditor workflow, but it does not 
 6. Run Inspector and capture the output.
 7. Paste the Inspector output to the AI.
 8. Paste the compact CodeEditor plan from the AI into the CodeEditor stdin box.
-9. Run `CodeEditor ai-preview`.
-10. Review the result.
-11. Run `CodeEditor apply-preview`.
-12. Run `dotnet build` or `CodeEditor.Cli test`.
+9. Run `CodeEditor ai-preview`. The Markdown report (the default display) shows status, changed files, and a `Safe to apply: yes/no` line.
+10. Review the result. `Run apply-preview quick` becomes enabled once a request id is detected from the preview — or you can paste/type a request id directly into the Request Id box yourself.
+11. Run `apply-preview` (the "Run apply-preview quick" button uses the detected/entered request id automatically).
+12. Click `Run tests` in the Build / Test group — it runs CodeEditor's `test` command against the Build Command/Target (or the solution path if that's empty) and shows a Markdown test report. You don't need to type the test command by hand.
+13. Once tests pass, use the Git group to `git status`, then `Commit` (requires a non-empty commit message) or `Commit + Push` in one click.
 
 ## Workbench Tab
 
@@ -52,10 +53,20 @@ The CodeEditor panel lets you:
 - paste clipboard text into the arguments box
 - paste a compact plan into stdin
 - copy stdin
-- run `ai-preview`
-- run `test`
-- run `apply-preview`
+- run `ai-preview` (the Run button is disabled while the arguments contain `--stdin` and the plan box is empty, so it can't hang waiting for input that never arrives)
+- run `apply-preview` quickly using the detected or manually entered Request Id
 - run `dotnet build`
+- run tests (`Run tests` in the Build / Test group; runs CodeEditor's `test` command against Build Command/Target, falling back to the solution path)
+
+Buttons are grouped by purpose (Preview/Apply, Build/Test, Clipboard/Reports, Cleanup, Git) rather than listed in one undifferentiated row.
+
+The Git group lets you:
+
+- `Git status` — runs `git status --short --branch` and shows a Markdown report (branch, changed files).
+- Enter a commit message — `Commit` and `Commit + Push` are disabled until this is non-empty.
+- `Commit` — runs `git add .` then `git commit -m "<message>"`. Refuses to commit if there are no changes or the message is empty; reports the commit hash on success.
+- `Push` — runs `git push`.
+- `Commit + Push` — runs status, add, commit, then push, in that order, and stops before pushing if the commit step fails.
 
 The latest result panel shows:
 
@@ -66,8 +77,21 @@ The latest result panel shows:
 - stdout
 - stderr
 - combined result
+- **Safe to apply** and **Files written** — parsed directly out of a CodeEditor `--output markdown` report (see below), shown as `yes`/`no`/`n/a`
 
 Use the copy buttons to move stdin, stdout, stderr, or the full result back to the clipboard. This is especially useful when a command fails and you need to paste the exact diagnostics into a new AI chat.
+
+### Reading Markdown results without JSON
+
+CodeEditor's `--output markdown` is the default template for `ai-preview`/`apply-preview`/`test`. IEWorkbench understands enough of that Markdown to drive the UI without needing JSON:
+
+- the `**Status:**` line determines overall success/failure for the status badge
+- the `Request id: ...` line is used the same way a JSON `requestId` field would be, including enabling `Run apply-preview quick`
+- the `- Safe to apply: yes/no` line populates the Safe to apply indicator
+- the `Files written: YES/NO` line populates the Files written indicator
+- the `## Changed files` and `## Failed operations` sections are parsed when present (visible in the full report text; not yet broken out into separate widgets)
+
+You do not need to switch to `--output json` for the normal preview → apply → test → commit workflow.
 
 ## Command History Tab
 
@@ -121,7 +145,7 @@ Recommended CLI checks:
 ```powershell
 inspector version --format json
 CodeEditor.Cli version --output json
-CodeEditor.Cli test --root "<repo>" --target "<solution>" --output json --clipboard
+CodeEditor.Cli test --root "<repo>" --target "<solution>" --output markdown --clipboard
 ```
 
 Use the reported executable path to confirm the expected binary is running.
@@ -142,4 +166,8 @@ Inspector commands depend on the selected solution path being correct.
 
 ### Missing preview request id
 
-`apply-preview` needs a request id produced by a previous `ai-preview`.
+`apply-preview` needs a request id, either auto-detected from a previous `ai-preview` result or typed/pasted directly into the Request Id box. `Run apply-preview quick` stays disabled until one of those is present.
+
+### Preview seems to hang
+
+This should no longer happen: the Run button for CodeEditor is disabled whenever the arguments contain `--stdin` and the plan box is empty, and CodeEditor itself now fails fast with "No plan provided" if it is ever invoked with `--stdin` and nothing on standard input. If a run still appears stuck, it is a genuinely long-running build/test, not an empty-input hang.

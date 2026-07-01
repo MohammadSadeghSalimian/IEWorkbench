@@ -29,9 +29,10 @@ It is meant to reduce PowerShell churn while keeping Inspector and CodeEditor as
 7. Paste the Inspector output to the AI.
 8. Paste the compact CodeEditor plan returned by the AI into the CodeEditor stdin box.
 9. Run `CodeEditor ai-preview`.
-10. Review the latest result.
-11. Run `CodeEditor apply-preview`.
-12. Run `dotnet build` or `CodeEditor.Cli test`.
+10. Review the latest result (Markdown report by default — status, changed files, `Safe to apply: yes/no`).
+11. Run `apply-preview` quickly using the detected or manually entered request id.
+12. Click `Run tests` to run CodeEditor's `test` command without retyping it.
+13. Use the Git group to check status, commit, push, or commit + push in one click.
 
 ## Tabs
 
@@ -43,9 +44,12 @@ This is the main execution tab.
 - Use `Browse...` to select the repo folder, solution file, executables, and build target.
 - Use templates for Inspector `ai-batch`, `ai-report`, `search`, and CodeEditor `ai-preview`, `test`, `apply-preview`, cache actions, and `version`.
 - Paste clipboard text directly into Inspector or CodeEditor command arguments as well as stdin boxes.
-- Run Inspector, CodeEditor preview/apply-preview/test, and `dotnet build`.
-- Review stdout, stderr, combined result, latest command line, exit code, and duration.
+- Run Inspector, CodeEditor preview/apply-preview, `Run tests`, and `dotnet build` — buttons are grouped by purpose (Preview/Apply, Build/Test, Clipboard/Reports, Cleanup, Git).
+- The CodeEditor Run button is disabled whenever the arguments require `--stdin` and the plan box is empty, so it never launches a process that would hang waiting for input.
+- `Run apply-preview quick` enables once a request id is detected from a successful preview, or once one is typed/pasted into the Request Id box manually.
+- Review stdout, stderr, combined result, latest command line, exit code, duration, and (parsed from a CodeEditor Markdown report) Safe to apply / Files written.
 - Copy stdin, stdout, stderr, or the full combined result.
+- Git group: `Git status`, `Commit` (disabled until a commit message is entered), `Push`, and one-click `Commit + Push`. Commit refuses to run with no changes or an empty message; Commit + Push stops before pushing if the commit step fails.
 
 ### Command History
 
@@ -100,7 +104,7 @@ Recommended commands:
 ```powershell
 inspector version --format json
 CodeEditor.Cli version --output json
-CodeEditor.Cli test --root "<repo>" --target "<solution>" --output json --clipboard
+CodeEditor.Cli test --root "<repo>" --target "<solution>" --output markdown --clipboard
 ```
 
 Inside IEWorkbench, the version buttons also show the resolved executable path returned by each CLI. Use that to confirm PowerShell is not running an older binary from `PATH`.
